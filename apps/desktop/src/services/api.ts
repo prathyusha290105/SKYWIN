@@ -8,7 +8,9 @@ import type {
   TaskResponse,
 } from '../types/skywin';
 
-const FALLBACK_BACKEND_URL = 'http://127.0.0.1:8765';
+const FALLBACK_BACKEND_URL = '';
+const getDisplayBackendUrl = (): string =>
+  typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:8765';
 
 async function fallbackFetch<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
   const startedAt = Date.now();
@@ -47,8 +49,8 @@ async function fallbackFetch<T>(path: string, init?: RequestInit): Promise<ApiRe
       latencyMs: Date.now() - startedAt,
       error:
         error instanceof Error
-          ? `Backend unavailable at ${FALLBACK_BACKEND_URL}: ${error.message}`
-          : `Backend unavailable at ${FALLBACK_BACKEND_URL}.`,
+          ? `Backend unavailable at ${getDisplayBackendUrl()}: ${error.message}`
+          : `Backend unavailable at ${getDisplayBackendUrl()}.`,
     };
   } finally {
     clearTimeout(timer);
@@ -109,7 +111,7 @@ export const skywinApi = {
       electronVersion: 'N/A (browser preview)',
       chromeVersion: 'N/A',
       nodeVersion: 'N/A',
-      backendUrl: FALLBACK_BACKEND_URL,
+      backendUrl: getDisplayBackendUrl(),
       security: {
         contextIsolation: false,
         nodeIntegration: false,

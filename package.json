@@ -1,0 +1,25 @@
+{
+  "name": "skywin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SKYWIN — Local AI Desktop Agent Interface (Web Preview)",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "npm run build --workspace=apps/desktop",
+    "start": "NODE_ENV=production node server.ts",
+    "lint": "npm run typecheck --workspace=apps/desktop"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "vite": "^6.0.5"
+  }
+}
