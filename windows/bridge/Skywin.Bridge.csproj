@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Targets Windows 10/11 desktop APIs for future WGC and UI Automation support -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Skywin.Bridge</RootNamespace>
+    <AssemblyName>Skywin.Bridge</AssemblyName>
+    <Version>0.1.0</Version>
+    <Description>Local Windows perception and guarded input bridge foundation for SKYWIN (Phase 1).</Description>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!--
+    Phase 1 intentionally includes zero external NuGet dependencies and zero
+    cloud AI SDKs. Future phases will wire Windows Graphics Capture, UI
+    Automation, and local named-pipe IPC to services/agent.
+  -->
+
+</Project>

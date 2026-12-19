@@ -1,0 +1,64 @@
+# SKYWIN — Local AI Desktop Agent
+
+# Dependencies
+node_modules/
+apps/desktop/node_modules/
+
+# Build outputs
+dist/
+dist-electron/
+apps/desktop/dist/
+apps/desktop/dist-electron/
+apps/desktop/release/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+services/agent/.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# .NET / C#
+windows/bridge/bin/
+windows/bridge/obj/
+*.user
+*.suo
+
+# Local AI model weights (never commit large binary weights)
+models/llm/*
+models/vision/*
+models/speech/*
+!models/llm/.gitkeep
+!models/vision/.gitkeep
+!models/speech/.gitkeep
+*.gguf
+*.onnx
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & temp files
+logs/
+*.log
+tmp/
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
