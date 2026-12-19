@@ -112,20 +112,33 @@ export const SelectionMetadata: React.FC<SelectionMetadataProps> = ({
           { label: 'Model', value: selectedMonitor.name },
           { label: 'Role', value: selectedMonitor.isPrimary ? 'Primary' : 'Secondary' },
           {
-            label: 'Origin',
-            value: `${selectedMonitor.bounds.x}, ${selectedMonitor.bounds.y}`,
+            label: 'Origin & Size',
+            value: `${selectedMonitor.bounds.x}, ${selectedMonitor.bounds.y} · ${selectedMonitor.width}×${selectedMonitor.height}`,
             mono: true,
           },
           {
-            label: 'Refresh Rate',
-            value: `${selectedMonitor.refreshRateHz} Hz`,
+            label: 'Handle',
+            value: selectedMonitor.id,
             mono: true,
           },
-          {
-            label: 'DPI Scale',
-            value: `${selectedMonitor.scalePercent}%`,
-            mono: true,
-          },
+          ...(selectedMonitor.refreshRateHz !== undefined
+            ? [
+                {
+                  label: 'Refresh Rate',
+                  value: `${selectedMonitor.refreshRateHz} Hz`,
+                  mono: true,
+                },
+              ]
+            : []),
+          ...(selectedMonitor.scalePercent !== undefined
+            ? [
+                {
+                  label: 'DPI Scale',
+                  value: `${selectedMonitor.scalePercent}%`,
+                  mono: true,
+                },
+              ]
+            : []),
         ]
       : [
           { label: 'Target', value: 'None selected' },

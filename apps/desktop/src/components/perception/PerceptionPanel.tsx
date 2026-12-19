@@ -40,10 +40,12 @@ export const PerceptionPanel: React.FC<PerceptionPanelProps> = ({
   onSelectMonitor,
   onSelectWindow,
   onStartCapture,
+  onCaptureFrame,
   onPauseCapture,
   onResumeCapture,
   onStopCapture,
   onRefreshSources,
+  onConnectBridge,
   onRetryConnection,
 }) => {
   const isDisconnected = connectionState === 'disconnected';
@@ -102,10 +104,12 @@ export const PerceptionPanel: React.FC<PerceptionPanelProps> = ({
           selectedTarget={selectedTarget}
           isLoading={isLoading}
           onStart={handleStart}
+          onCaptureFrame={onCaptureFrame}
           onPause={onPauseCapture}
           onResume={onResumeCapture}
           onStop={onStopCapture}
           onRefresh={onRefreshSources}
+          onConnectBridge={onConnectBridge}
         />
       </div>
 
@@ -149,10 +153,11 @@ export const PerceptionPanel: React.FC<PerceptionPanelProps> = ({
               metadata={metadata}
               error={error}
               onStartCapture={selectedTarget ? handleStart : undefined}
+              onCaptureFrame={onCaptureFrame}
               onResumeCapture={onResumeCapture}
               onRetry={
                 isDisconnected
-                  ? onRetryConnection ?? onRefreshSources
+                  ? onConnectBridge ?? onRetryConnection ?? onRefreshSources
                   : onRefreshSources
               }
             />

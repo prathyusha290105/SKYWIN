@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   AppWindow,
+  Camera,
   CameraOff,
   Loader2,
   Monitor,
@@ -30,6 +31,7 @@ export interface ScreenPreviewPanelProps {
   metadata: CaptureFrameMetadata | null;
   error: PerceptionError | null;
   onStartCapture?: () => void | Promise<void>;
+  onCaptureFrame?: () => void | Promise<void>;
   onResumeCapture?: () => void | Promise<void>;
   onRetry?: () => void | Promise<void>;
 }
@@ -123,6 +125,7 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
   metadata,
   error,
   onStartCapture,
+  onCaptureFrame,
   onResumeCapture,
   onRetry,
 }) => {
@@ -242,7 +245,10 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
       );
     }
 
-    if (!hasTarget) {
+    const showRealImage = Boolean(previewImageUrl) && !imageLoadFailed;
+    const isPaused = captureState === 'paused';
+
+    if (!hasTarget && !showRealImage) {
       return (
         <div className="h-full w-full flex flex-col items-center justify-center text-center px-6 py-10 gap-3 bg-obsidian-950">
           <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center">
@@ -261,7 +267,7 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
       );
     }
 
-    if (captureState === 'idle' || captureState === 'stopping') {
+    if ((captureState === 'idle' || captureState === 'stopping') && !showRealImage) {
       return (
         <div className="h-full w-full flex flex-col items-center justify-center text-center px-6 py-10 gap-3 bg-obsidian-950">
           <div className="w-10 h-10 rounded-xl bg-obsidian-850 border border-white/[0.08] flex items-center justify-center">
@@ -282,22 +288,33 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
               </span>
             </p>
           </div>
-          {captureState === 'idle' && onStartCapture && (
-            <button
-              type="button"
-              onClick={() => void onStartCapture()}
-              className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-obsidian-950 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skywin-accent"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-              Start Capture
-            </button>
+          {captureState === 'idle' && (onCaptureFrame || onStartCapture) && (
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+              {onStartCapture && (
+                <button
+                  type="button"
+                  onClick={() => void onStartCapture()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-obsidian-950 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skywin-accent"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                  Start Capture
+                </button>
+              )}
+              {onCaptureFrame && (
+                <button
+                  type="button"
+                  onClick={() => void onCaptureFrame()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-skywin-accent/35 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skywin-accent"
+                >
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                  Capture Frame
+                </button>
+              )}
+            </div>
           )}
         </div>
       );
     }
-
-    const showRealImage = Boolean(previewImageUrl) && !imageLoadFailed;
-    const isPaused = captureState === 'paused';
 
     return (
       <div className="relative w-full h-full bg-obsidian-950">
@@ -311,7 +328,7 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
               isPaused ? 'opacity-45' : 'opacity-100'
             }`}
           />
-        ) : (
+        ) : isMockData ? (
           <MockSchematicFrame
             targetLabel={targetLabel}
             targetSublabel={targetSublabel || targetLabel}
@@ -319,6 +336,32 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
             isWindow={Boolean(selectedWindow)}
             isPaused={isPaused}
           />
+        ) : (
+          <div className="h-full w-full flex flex-col items-center justify-center text-center px-6 py-10 gap-3 bg-obsidian-950">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center">
+              <Camera className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+            </div>
+            <div className="space-y-1 max-w-sm">
+              <div className="text-sm font-medium text-slate-200">
+                Capture Session Active
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Session ready for{' '}
+                <span className="text-slate-200 font-medium">{targetLabel}</span>.
+                Click Capture Frame to acquire a local PNG snapshot.
+              </p>
+            </div>
+            {onCaptureFrame && (
+              <button
+                type="button"
+                onClick={() => void onCaptureFrame()}
+                className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-obsidian-950 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skywin-accent"
+              >
+                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                Capture Frame
+              </button>
+            )}
+          </div>
         )}
 
         {/* Measured bottom contrast scrim for readable target caption */}

@@ -86,14 +86,26 @@ export const MonitorSelector: React.FC<MonitorSelectorProps> = ({
                     <span>
                       {monitor.width}×{monitor.height}
                     </span>
+                    {monitor.refreshRateHz !== undefined && (
+                      <>
+                        <span className="text-slate-600" aria-hidden="true">
+                          ·
+                        </span>
+                        <span>{monitor.refreshRateHz} Hz</span>
+                      </>
+                    )}
+                    {monitor.scalePercent !== undefined && (
+                      <>
+                        <span className="text-slate-600" aria-hidden="true">
+                          ·
+                        </span>
+                        <span>{monitor.scalePercent}%</span>
+                      </>
+                    )}
                     <span className="text-slate-600" aria-hidden="true">
                       ·
                     </span>
-                    <span>{monitor.refreshRateHz} Hz</span>
-                    <span className="text-slate-600" aria-hidden="true">
-                      ·
-                    </span>
-                    <span>{monitor.scalePercent}%</span>
+                    <span className="truncate">{monitor.id}</span>
                   </div>
                 </div>
               </button>

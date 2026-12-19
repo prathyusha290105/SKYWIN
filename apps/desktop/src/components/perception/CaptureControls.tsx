@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Pause, Play, RefreshCw, Square } from 'lucide-react';
+import { Camera, Loader2, Pause, Play, Plug, RefreshCw, Square } from 'lucide-react';
 import type { CaptureState, CaptureTarget, PerceptionConnectionState } from './types';
 
 export interface CaptureControlsProps {
@@ -8,10 +8,12 @@ export interface CaptureControlsProps {
   selectedTarget: CaptureTarget | null;
   isLoading: boolean;
   onStart: () => void | Promise<void>;
-  onPause: () => void | Promise<void>;
-  onResume: () => void | Promise<void>;
+  onCaptureFrame?: () => void | Promise<void>;
+  onPause?: () => void | Promise<void>;
+  onResume?: () => void | Promise<void>;
   onStop: () => void | Promise<void>;
   onRefresh: () => void | Promise<void>;
+  onConnectBridge?: () => void | Promise<void>;
 }
 
 export const CaptureControls: React.FC<CaptureControlsProps> = ({
@@ -20,10 +22,12 @@ export const CaptureControls: React.FC<CaptureControlsProps> = ({
   selectedTarget,
   isLoading,
   onStart,
+  onCaptureFrame,
   onPause,
   onResume,
   onStop,
   onRefresh,
+  onConnectBridge,
 }) => {
   const isConnected = connectionState === 'connected';
   const isBusy = isLoading || captureState === 'starting' || captureState === 'stopping';
@@ -34,6 +38,11 @@ export const CaptureControls: React.FC<CaptureControlsProps> = ({
     Boolean(selectedTarget) &&
     !isBusy &&
     (captureState === 'idle' || captureState === 'error');
+  const canCaptureFrame =
+    isConnected &&
+    (Boolean(selectedTarget) || isActive) &&
+    !isBusy;
+  const supportsPauseResume = Boolean(onPause && onResume);
   const canPauseOrResume = isConnected && !isBusy && (isActive || isPaused);
   const canStop =
     isConnected && (isActive || isPaused || captureState === 'starting');
@@ -44,13 +53,25 @@ export const CaptureControls: React.FC<CaptureControlsProps> = ({
       role="group"
       aria-label="Capture controls"
     >
+      {!isConnected && onConnectBridge && (
+        <button
+          type="button"
+          onClick={() => void onConnectBridge()}
+          disabled={isLoading || connectionState === 'connecting'}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed text-obsidian-950 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skywin-accent"
+        >
+          <Plug className="w-3.5 h-3.5" aria-hidden="true" />
+          Connect Bridge
+        </button>
+      )}
+
       <button
         type="button"
         onClick={() => void onStart()}
         disabled={!canStart}
         title={
           !isConnected
-            ? 'Backend is disconnected'
+            ? 'Bridge is disconnected'
             : !selectedTarget
               ? 'Select a monitor or window to start capture'
               : 'Start capturing the selected source'
@@ -65,25 +86,46 @@ export const CaptureControls: React.FC<CaptureControlsProps> = ({
         Start Capture
       </button>
 
-      <button
-        type="button"
-        onClick={() => void (isPaused ? onResume() : onPause())}
-        disabled={!canPauseOrResume}
-        title={isPaused ? 'Resume active capture' : 'Pause active capture'}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/[0.09] bg-obsidian-800 hover:bg-obsidian-750 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skywin-accent"
-      >
-        {isPaused ? (
-          <>
-            <Play className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-            Resume Capture
-          </>
-        ) : (
-          <>
-            <Pause className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-            Pause Capture
-          </>
-        )}
-      </button>
+      {onCaptureFrame && (
+        <button
+          type="button"
+          onClick={() => void onCaptureFrame()}
+          disabled={!canCaptureFrame}
+          title={
+            !isConnected
+              ? 'Bridge is disconnected'
+              : !selectedTarget && !isActive
+                ? 'Select a monitor or window to capture a frame'
+                : 'Capture a single PNG frame on demand'
+          }
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-skywin-accent/35 bg-sky-500/15 hover:bg-sky-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-sky-200 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skywin-accent"
+        >
+          <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+          Capture Frame
+        </button>
+      )}
+
+      {supportsPauseResume && (
+        <button
+          type="button"
+          onClick={() => void (isPaused ? onResume?.() : onPause?.())}
+          disabled={!canPauseOrResume}
+          title={isPaused ? 'Resume active capture' : 'Pause active capture'}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/[0.09] bg-obsidian-800 hover:bg-obsidian-750 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skywin-accent"
+        >
+          {isPaused ? (
+            <>
+              <Play className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+              Resume Capture
+            </>
+          ) : (
+            <>
+              <Pause className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+              Pause Capture
+            </>
+          )}
+        </button>
+      )}
 
       <button
         type="button"

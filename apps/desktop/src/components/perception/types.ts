@@ -43,21 +43,21 @@ export interface MonitorDescriptor {
   height: number;
   /** Virtual desktop origin coordinates. */
   bounds: MonitorBounds;
-  /** Refresh rate in Hz. */
-  refreshRateHz: number;
-  /** Windows DPI scale percentage (e.g. 100, 125, 150). */
-  scalePercent: number;
+  /** Refresh rate in Hz (only populated when reported by backend). */
+  refreshRateHz?: number;
+  /** Windows DPI scale percentage (only populated when reported by backend). */
+  scalePercent?: number;
 }
 
 /**
  * Mirrors Skywin.Bridge.Contracts.WindowDescriptor with optional geometry metadata.
  */
 export interface WindowDescriptor {
-  /** Stringified native HWND handle (kept as string to avoid JS precision issues). */
+  /** Hex HWND handle (e.g. "0x405CA") used as stable UI identifier. */
   handle: string;
   /** Window title bar text. */
   title: string;
-  /** Executable / process name (e.g. "Code.exe"). */
+  /** Executable / process name (e.g. "Code"). */
   processName: string;
   /** OS process identifier. */
   processId: number;
@@ -65,6 +65,8 @@ export interface WindowDescriptor {
   isVisible: boolean;
   /** True when the window is minimized to the taskbar. */
   isMinimized: boolean;
+  /** True when the window is currently the active foreground window. */
+  isActive?: boolean;
   /** Optional window bounds reported by the Windows bridge. */
   bounds?: MonitorBounds;
   /** Optional monitor ID containing the majority of the window. */
@@ -127,10 +129,12 @@ export interface PerceptionActions {
   onSelectMonitor: (monitorId: string) => void;
   onSelectWindow: (windowHandle: string) => void;
   onStartCapture: (target: CaptureTarget) => void | Promise<void>;
-  onPauseCapture: () => void | Promise<void>;
-  onResumeCapture: () => void | Promise<void>;
+  onCaptureFrame?: () => void | Promise<void>;
+  onPauseCapture?: () => void | Promise<void>;
+  onResumeCapture?: () => void | Promise<void>;
   onStopCapture: () => void | Promise<void>;
   onRefreshSources: () => void | Promise<void>;
+  onConnectBridge?: () => void | Promise<void>;
   onRetryConnection?: () => void | Promise<void>;
 }
 

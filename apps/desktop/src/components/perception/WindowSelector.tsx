@@ -153,6 +153,14 @@ export const WindowSelector: React.FC<WindowSelectorProps> = ({
                       <span className="font-mono tabular-nums shrink-0">
                         PID {win.processId}
                       </span>
+                      {win.isActive && (
+                        <>
+                          <span className="text-slate-600" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="text-emerald-300/90 shrink-0">Active</span>
+                        </>
+                      )}
                       {win.isMinimized && (
                         <>
                           <span className="text-slate-600" aria-hidden="true">
