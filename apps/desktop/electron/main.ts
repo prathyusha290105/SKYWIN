@@ -84,6 +84,47 @@ function registerIpcHandlers(): void {
   ipcMain.handle('backend:resume', () => backendClient.resumeAgent());
   ipcMain.handle('backend:stop', () => backendClient.stopAgent());
 
+  // Phase 2 read-only perception endpoints (strictly mediated via localhost FastAPI backend).
+  ipcMain.handle('perception:bridge-status', () => backendClient.getBridgeStatus());
+  ipcMain.handle('perception:bridge-connect', () => backendClient.connectBridge());
+  ipcMain.handle('perception:bridge-disconnect', () => backendClient.disconnectBridge());
+  ipcMain.handle('perception:list-windows', () => backendClient.listWindows());
+  ipcMain.handle('perception:list-monitors', () => backendClient.listMonitors());
+  ipcMain.handle(
+    'perception:capture-start',
+    (
+      _event,
+      payload: { targetType?: unknown; targetHandle?: unknown; userActivated?: unknown }
+    ) => {
+      const targetType = payload?.targetType === 'monitor' ? 'monitor' : 'window';
+      const targetHandle =
+        typeof payload?.targetHandle === 'number' || typeof payload?.targetHandle === 'string'
+          ? payload.targetHandle
+          : 0;
+      const userActivated = payload?.userActivated === true;
+      return backendClient.startCaptureSession(targetType, targetHandle, userActivated);
+    }
+  );
+  ipcMain.handle('perception:capture-stop', () => backendClient.stopCaptureSession());
+  ipcMain.handle(
+    'perception:capture-frame',
+    (
+      _event,
+      payload: { targetType?: unknown; targetHandle?: unknown; userActivated?: unknown }
+    ) => {
+      const targetType =
+        payload?.targetType === 'window' || payload?.targetType === 'monitor'
+          ? payload.targetType
+          : undefined;
+      const targetHandle =
+        typeof payload?.targetHandle === 'number' || typeof payload?.targetHandle === 'string'
+          ? payload.targetHandle
+          : undefined;
+      const userActivated = payload?.userActivated === true;
+      return backendClient.captureFrame(targetType, targetHandle, userActivated);
+    }
+  );
+
   // App metadata (read-only, no secrets).
   ipcMain.handle('app:info', () => ({
     name: 'SKYWIN',

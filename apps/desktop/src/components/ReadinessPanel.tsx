@@ -83,11 +83,17 @@ export const ReadinessPanel: React.FC = () => {
       <div className="rounded-xl bg-obsidian-850 border border-white/[0.06] p-3.5 space-y-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-200">
-            <MonitorCog className="w-3.5 h-3.5 text-slate-400" />
+            <MonitorCog className="w-3.5 h-3.5 text-skywin-accent" />
             Windows Bridge
           </div>
-          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.04] text-slate-400 border border-white/[0.06]">
-            Scaffold
+          <span
+            className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${
+              agentStatus?.windows_bridge_connected
+                ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                : 'bg-white/[0.04] text-slate-400 border-white/[0.06]'
+            }`}
+          >
+            {agentStatus?.windows_bridge_connected ? 'Connected' : 'Offline'}
           </span>
         </div>
         <div className="space-y-2 text-[11.5px]">
@@ -95,11 +101,21 @@ export const ReadinessPanel: React.FC = () => {
             <span className="flex items-center gap-1.5 text-slate-500">
               <CameraOff className="w-3 h-3" /> Screen Capture
             </span>
-            <span className="text-slate-400">Inactive</span>
+            <span
+              className={
+                agentStatus?.screen_capture_active
+                  ? 'text-rose-300 font-medium'
+                  : 'text-slate-400'
+              }
+            >
+              {agentStatus?.screen_capture_active ? 'Active' : 'Inactive'}
+            </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-500">UI Automation</span>
-            <span className="text-slate-400">Planned</span>
+            <span className="text-slate-500">Window Enum</span>
+            <span className="text-slate-300">
+              {agentStatus?.windows_bridge_connected ? 'Ready' : 'Offline'}
+            </span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-slate-500">Input Control</span>

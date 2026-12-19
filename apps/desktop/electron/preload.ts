@@ -13,6 +13,32 @@ const skywinBridge = {
   pauseAgent: () => ipcRenderer.invoke('backend:pause'),
   resumeAgent: () => ipcRenderer.invoke('backend:resume'),
   stopAgent: () => ipcRenderer.invoke('backend:stop'),
+  getBridgeStatus: () => ipcRenderer.invoke('perception:bridge-status'),
+  connectBridge: () => ipcRenderer.invoke('perception:bridge-connect'),
+  disconnectBridge: () => ipcRenderer.invoke('perception:bridge-disconnect'),
+  listWindows: () => ipcRenderer.invoke('perception:list-windows'),
+  listMonitors: () => ipcRenderer.invoke('perception:list-monitors'),
+  startCaptureSession: (
+    targetType: 'window' | 'monitor',
+    targetHandle: number | string,
+    userActivated: boolean
+  ) =>
+    ipcRenderer.invoke('perception:capture-start', {
+      targetType,
+      targetHandle,
+      userActivated,
+    }),
+  stopCaptureSession: () => ipcRenderer.invoke('perception:capture-stop'),
+  captureFrame: (
+    targetType?: 'window' | 'monitor',
+    targetHandle?: number | string,
+    userActivated: boolean = false
+  ) =>
+    ipcRenderer.invoke('perception:capture-frame', {
+      targetType,
+      targetHandle,
+      userActivated,
+    }),
   getAppInfo: () => ipcRenderer.invoke('app:info'),
   windowMinimize: () => ipcRenderer.invoke('window:minimize'),
   windowToggleMaximize: () => ipcRenderer.invoke('window:toggle-maximize'),

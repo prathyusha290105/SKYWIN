@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Activity,
   Cpu,
+  Eye,
   MessageSquare,
   PanelRight,
   Settings,
@@ -19,6 +20,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'workspace', label: 'Workspace', icon: MessageSquare },
+  { id: 'perception', label: 'Perception', icon: Eye, badge: 'Live' },
   { id: 'activity', label: 'Activity', icon: Activity, badge: 'Log' },
   { id: 'models', label: 'Models', icon: Cpu, badge: 'Plan' },
   { id: 'safety', label: 'Safety', icon: ShieldAlert, badge: 'Plan' },

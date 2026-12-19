@@ -1,46 +1,101 @@
-using Skywin.Bridge.Contracts;
+using System.Runtime.InteropServices;
+using Skywin.Bridge.Ipc;
 using Skywin.Bridge.Services;
 
 namespace Skywin.Bridge;
 
 /// <summary>
-/// SKYWIN Windows bridge entry point (Phase 1 foundation).
-/// Initializes contracts and the emergency-stop coordinator without enabling
-/// unrestricted desktop capture or mouse/keyboard control.
+/// SKYWIN Windows bridge entry point (Phase 2 — read-only perception + named-pipe IPC).
+/// Enables DPI-aware Win32 enumeration and on-demand Windows Graphics Capture over a
+/// current-user-only local named pipe while keeping all input control strictly disabled.
 /// </summary>
 internal static class Program
 {
-    private static Task<int> Main()
+    private static readonly nint DpiAwarenessContextPerMonitorAwareV2 = new(-4);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetProcessDpiAwarenessContext(nint value);
+
+    private static async Task<int> Main(string[] args)
     {
+        TryEnablePerMonitorDpiAwareness();
+
+        string pipeName = ResolvePipeName(args);
+        bool statusOnly = args.Any(a => string.Equals(a, "--status-only", StringComparison.OrdinalIgnoreCase));
+
         using var emergencyStop = new EmergencyStopService();
-        IScreenCaptureService screenCapture = new ScreenCaptureStub();
+        using var shutdownCts = new CancellationTokenSource();
+        using IScreenCaptureService screenCapture = new WindowsGraphicsCaptureService();
+        IWindowEnumerator windowEnumerator = new Win32WindowEnumerator();
         IUiAutomationService uiAutomation = new UiAutomationStub();
         IInputControlService inputControl = new DisabledInputControlService();
-        IWindowEnumerator windowEnumerator = new WindowEnumeratorStub();
 
-        Console.CancelKeyPress += (_, args) =>
+        NamedPipeIpcServer? server = null;
+        var dispatcher = new IpcCommandDispatcher(
+            windowEnumerator: windowEnumerator,
+            screenCapture: screenCapture,
+            inputControl: inputControl,
+            emergencyStop: emergencyStop,
+            isClientConnected: () => server?.IsClientConnected ?? false
+        );
+        server = new NamedPipeIpcServer(pipeName, dispatcher);
+
+        Console.CancelKeyPress += (_, eventArgs) =>
         {
-            args.Cancel = true;
+            eventArgs.Cancel = true;
             emergencyStop.Trigger("Console interrupt (Ctrl+C)");
+            shutdownCts.Cancel();
         };
 
-        var status = new BridgeStatus(
-            Version: "0.1.0",
-            IsConnectedToAgent: false,
-            ScreenCaptureActive: screenCapture.IsCapturing,
-            InputControlEnabled: inputControl.IsEnabled,
-            EmergencyStopActive: emergencyStop.IsTriggered,
-            Timestamp: DateTimeOffset.UtcNow
-        );
-
-        Console.WriteLine("SKYWIN Windows Bridge v" + status.Version + " (Phase 1 Scaffold)");
-        Console.WriteLine("  Screen capture (WGC)   : " + (status.ScreenCaptureActive ? "Active" : "Inactive (stub)"));
-        Console.WriteLine("  UI Automation          : Scaffolded (" + uiAutomation.GetType().Name + ")");
-        Console.WriteLine("  Window enumeration     : Scaffolded (" + windowEnumerator.GetType().Name + ")");
-        Console.WriteLine("  Input control          : Disabled for Phase 1 safety");
+        Console.WriteLine($"SKYWIN Windows Bridge v{IpcCommandDispatcher.BridgeVersion} (Phase 2 Read-Only Perception)");
+        Console.WriteLine($"  Named pipe             : \\\\.\\pipe\\{pipeName} (current user only)");
+        Console.WriteLine($"  WGC supported          : {(screenCapture.IsSupported ? "Yes" : "No")}");
+        Console.WriteLine($"  Window enumeration     : Active ({windowEnumerator.GetType().Name})");
+        Console.WriteLine($"  UI Automation          : Scaffolded ({uiAutomation.GetType().Name})");
+        Console.WriteLine("  Input control          : Strictly disabled (read-only phase)");
         Console.WriteLine("  Emergency stop latch   : Ready");
-        Console.WriteLine("  Agent IPC connection   : Not connected (planned for Phase 2)");
 
-        return Task.FromResult(0);
+        if (statusOnly)
+        {
+            return 0;
+        }
+
+        try
+        {
+            await server.RunAsync(shutdownCts.Token).ConfigureAwait(false);
+            return 0;
+        }
+        finally
+        {
+            await screenCapture.StopCaptureAsync().ConfigureAwait(false);
+        }
+    }
+
+    private static string ResolvePipeName(string[] args)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (string.Equals(args[i], "--pipe-name", StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1].Trim();
+            }
+        }
+
+        string? fromEnv = Environment.GetEnvironmentVariable("SKYWIN_BRIDGE_PIPE_NAME");
+        return string.IsNullOrWhiteSpace(fromEnv)
+            ? NamedPipeIpcServer.DefaultPipeName
+            : fromEnv.Trim();
+    }
+
+    private static void TryEnablePerMonitorDpiAwareness()
+    {
+        try
+        {
+            SetProcessDpiAwarenessContext(DpiAwarenessContextPerMonitorAwareV2);
+        }
+        catch
+        {
+            // Non-fatal on older builds or restricted hosts.
+        }
     }
 }

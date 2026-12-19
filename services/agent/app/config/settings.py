@@ -28,10 +28,18 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "SKYWIN Agent Service"
-    version: str = "0.1.0"
+    version: str = "0.2.0"
     environment: str = "development"
     host: str = Field(default="127.0.0.1", description="Loopback bind host only.")
     port: int = Field(default=8765, ge=1024, le=65535)
+    bridge_pipe_name: str = Field(
+        default="skywin-bridge-v1",
+        description="Local Windows named-pipe name for the SKYWIN C# bridge.",
+    )
+    bridge_auto_connect: bool = Field(
+        default=True,
+        description="Attempt non-blocking connection to the Windows bridge when querying status.",
+    )
     log_level: str = "INFO"
     models_dir: Path = Field(default=REPO_ROOT / "models")
     allowed_origins: list[str] = Field(

@@ -124,3 +124,141 @@ class ControlActionResponse(BaseModel):
     state: AgentState
     message: str
     timestamp: datetime
+
+
+class ScreenBounds(BaseModel):
+    """Screen coordinates in physical pixels (Per-Monitor DPI v2)."""
+
+    left: int
+    top: int
+    width: int
+    height: int
+
+
+class WindowInfo(BaseModel):
+    """Read-only metadata describing a top-level Windows desktop application."""
+
+    handle: int
+    handle_hex: str
+    title: str
+    process_name: str
+    process_id: int
+    is_visible: bool
+    is_minimized: bool
+    is_active: bool
+    bounds: ScreenBounds
+
+
+class MonitorInfo(BaseModel):
+    """Read-only metadata describing a connected display monitor."""
+
+    handle: int
+    handle_hex: str
+    device_name: str
+    is_primary: bool
+    bounds: ScreenBounds
+    work_area: ScreenBounds
+
+
+class BridgeStatusResponse(BaseModel):
+    """Detailed connection and read-only capability status of the Windows bridge."""
+
+    connected: bool
+    pipe_name: str
+    pipe_path: str
+    bridge_version: str | None = None
+    screen_capture_active: bool = False
+    wgc_supported: bool = False
+    input_control_enabled: bool = False
+    emergency_stop_active: bool = False
+    active_capture_session_id: str | None = None
+    active_capture_target_type: str | None = None
+    active_capture_target_handle: str | None = None
+    active_capture_target_title: str | None = None
+    last_connected_at: str | None = None
+    last_error: str | None = None
+    read_only: bool = True
+    timestamp: datetime
+
+
+class WindowListResponse(BaseModel):
+    """Response containing currently open Windows desktop applications."""
+
+    windows: list[WindowInfo]
+    active_window: WindowInfo | None = None
+    count: int
+    timestamp: datetime
+
+
+class MonitorListResponse(BaseModel):
+    """Response containing connected display monitors."""
+
+    monitors: list[MonitorInfo]
+    count: int
+    timestamp: datetime
+
+
+class CaptureSessionRequest(BaseModel):
+    """Explicit user request to start a Windows Graphics Capture session."""
+
+    target_type: str = Field(..., pattern="^(window|monitor)$")
+    target_handle: int | str
+    user_activated: bool = Field(
+        default=False,
+        description="Must be explicitly true to activate screen capture.",
+    )
+
+
+class CaptureSessionResponse(BaseModel):
+    """Metadata of an active capture session."""
+
+    session_id: str
+    target_type: str
+    target_handle: int
+    target_handle_hex: str
+    target_title: str
+    is_active: bool
+    started_at: datetime
+
+
+class CaptureStopResponse(BaseModel):
+    """Result of stopping an active capture session."""
+
+    stopped: bool
+    screen_capture_active: bool
+    timestamp: datetime
+
+
+class CaptureFrameRequest(BaseModel):
+    """On-demand single-frame capture request."""
+
+    target_type: str | None = Field(default=None, pattern="^(window|monitor)$")
+    target_handle: int | str | None = None
+    user_activated: bool = Field(
+        default=False,
+        description="Required when no capture session is already active.",
+    )
+
+
+class CaptureFrameMetadata(BaseModel):
+    """Metadata accompanying a captured PNG screenshot."""
+
+    width: int
+    height: int
+    pixel_format: str
+    mime_type: str
+    target_type: str
+    target_handle: int
+    target_handle_hex: str
+    target_title: str
+    capture_method: str
+    byte_length: int
+    captured_at: datetime
+
+
+class CaptureFrameResponse(BaseModel):
+    """Single-frame screenshot payload encoded as base64 PNG."""
+
+    metadata: CaptureFrameMetadata
+    image_base64: str
+    session_id: str | None = None

@@ -140,4 +140,62 @@ export class LocalBackendClient {
   public stopAgent<T>(): Promise<ApiResult<T>> {
     return this.request<T>('/api/v1/agent/stop', { method: 'POST' });
   }
+
+  public getBridgeStatus<T>(): Promise<ApiResult<T>> {
+    return this.request<T>('/api/v1/bridge/status', { method: 'GET' });
+  }
+
+  public connectBridge<T>(): Promise<ApiResult<T>> {
+    return this.request<T>('/api/v1/bridge/connect', { method: 'POST' });
+  }
+
+  public disconnectBridge<T>(): Promise<ApiResult<T>> {
+    return this.request<T>('/api/v1/bridge/disconnect', { method: 'POST' });
+  }
+
+  public listWindows<T>(): Promise<ApiResult<T>> {
+    return this.request<T>('/api/v1/perception/windows', { method: 'GET' });
+  }
+
+  public listMonitors<T>(): Promise<ApiResult<T>> {
+    return this.request<T>('/api/v1/perception/monitors', { method: 'GET' });
+  }
+
+  public startCaptureSession<T>(
+    targetType: 'window' | 'monitor',
+    targetHandle: number | string,
+    userActivated: boolean
+  ): Promise<ApiResult<T>> {
+    return this.request<T>('/api/v1/perception/capture/start', {
+      method: 'POST',
+      body: JSON.stringify({
+        target_type: targetType,
+        target_handle: targetHandle,
+        user_activated: userActivated,
+      }),
+    });
+  }
+
+  public stopCaptureSession<T>(): Promise<ApiResult<T>> {
+    return this.request<T>('/api/v1/perception/capture/stop', { method: 'POST' });
+  }
+
+  public captureFrame<T>(
+    targetType?: 'window' | 'monitor',
+    targetHandle?: number | string,
+    userActivated: boolean = false
+  ): Promise<ApiResult<T>> {
+    return this.request<T>(
+      '/api/v1/perception/capture/frame',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          target_type: targetType ?? null,
+          target_handle: targetHandle ?? null,
+          user_activated: userActivated,
+        }),
+      },
+      12000
+    );
+  }
 }

@@ -2,10 +2,16 @@ import type {
   AgentStatusResponse,
   ApiResult,
   AppInfo,
+  BridgeStatusResponse,
+  CaptureFrameResponse,
+  CaptureSessionResponse,
+  CaptureStopResponse,
   ControlActionResponse,
   HealthResponse,
+  MonitorListResponse,
   TaskHistoryItem,
   TaskResponse,
+  WindowListResponse,
 } from '../types/skywin';
 
 const FALLBACK_BACKEND_URL = 'http://127.0.0.1:8765';
@@ -98,6 +104,74 @@ export const skywinApi = {
   stopAgent(): Promise<ApiResult<ControlActionResponse>> {
     if (window.skywin) return window.skywin.stopAgent();
     return fallbackFetch<ControlActionResponse>('/api/v1/agent/stop', { method: 'POST' });
+  },
+
+  getBridgeStatus(): Promise<ApiResult<BridgeStatusResponse>> {
+    if (window.skywin) return window.skywin.getBridgeStatus();
+    return fallbackFetch<BridgeStatusResponse>('/api/v1/bridge/status', { method: 'GET' });
+  },
+
+  connectBridge(): Promise<ApiResult<BridgeStatusResponse>> {
+    if (window.skywin) return window.skywin.connectBridge();
+    return fallbackFetch<BridgeStatusResponse>('/api/v1/bridge/connect', { method: 'POST' });
+  },
+
+  disconnectBridge(): Promise<ApiResult<BridgeStatusResponse>> {
+    if (window.skywin) return window.skywin.disconnectBridge();
+    return fallbackFetch<BridgeStatusResponse>('/api/v1/bridge/disconnect', { method: 'POST' });
+  },
+
+  listWindows(): Promise<ApiResult<WindowListResponse>> {
+    if (window.skywin) return window.skywin.listWindows();
+    return fallbackFetch<WindowListResponse>('/api/v1/perception/windows', { method: 'GET' });
+  },
+
+  listMonitors(): Promise<ApiResult<MonitorListResponse>> {
+    if (window.skywin) return window.skywin.listMonitors();
+    return fallbackFetch<MonitorListResponse>('/api/v1/perception/monitors', { method: 'GET' });
+  },
+
+  startCaptureSession(
+    targetType: 'window' | 'monitor',
+    targetHandle: number | string,
+    userActivated: boolean
+  ): Promise<ApiResult<CaptureSessionResponse>> {
+    if (window.skywin) {
+      return window.skywin.startCaptureSession(targetType, targetHandle, userActivated);
+    }
+    return fallbackFetch<CaptureSessionResponse>('/api/v1/perception/capture/start', {
+      method: 'POST',
+      body: JSON.stringify({
+        target_type: targetType,
+        target_handle: targetHandle,
+        user_activated: userActivated,
+      }),
+    });
+  },
+
+  stopCaptureSession(): Promise<ApiResult<CaptureStopResponse>> {
+    if (window.skywin) return window.skywin.stopCaptureSession();
+    return fallbackFetch<CaptureStopResponse>('/api/v1/perception/capture/stop', {
+      method: 'POST',
+    });
+  },
+
+  captureFrame(
+    targetType?: 'window' | 'monitor',
+    targetHandle?: number | string,
+    userActivated: boolean = false
+  ): Promise<ApiResult<CaptureFrameResponse>> {
+    if (window.skywin) {
+      return window.skywin.captureFrame(targetType, targetHandle, userActivated);
+    }
+    return fallbackFetch<CaptureFrameResponse>('/api/v1/perception/capture/frame', {
+      method: 'POST',
+      body: JSON.stringify({
+        target_type: targetType ?? null,
+        target_handle: targetHandle ?? null,
+        user_activated: userActivated,
+      }),
+    });
   },
 
   getAppInfo(): Promise<AppInfo> {

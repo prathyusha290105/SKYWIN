@@ -78,7 +78,7 @@ SKYWIN/
 - **Windows 10/11**
 - **Node.js 20+** and **npm**
 - **Python 3.11+** (tested on Python 3.14)
-- **.NET 8 SDK** *(optional for Phase 1; required to build `windows/bridge`)*
+- **.NET 10 SDK** (for `windows/bridge`, targeting `net10.0-windows10.0.19041.0`)
 
 ---
 
@@ -121,9 +121,15 @@ dotnet build
 
 ## Development Commands
 
-Start the **Python backend** and **Electron desktop app** in two separate PowerShell terminals:
+Open three PowerShell terminals from the repo root for full Phase 2 perception:
 
-**Terminal 1 — Local Python Backend (`http://127.0.0.1:8765`)**
+**Terminal 1 — Windows Perception Bridge (`\\.\pipe\skywin-bridge-v1`)**
+
+```powershell
+.\scripts\dev-bridge.ps1
+```
+
+**Terminal 2 — Local Python Backend (`http://127.0.0.1:8765`)**
 
 ```powershell
 .\scripts\dev-backend.ps1
@@ -136,7 +142,7 @@ cd services/agent
 .\.venv\Scripts\python.exe -m app.main
 ```
 
-**Terminal 2 — Electron Desktop App**
+**Terminal 3 — Electron Desktop App**
 
 ```powershell
 .\scripts\dev-desktop.ps1
@@ -174,19 +180,27 @@ npm start
 
 ---
 
-## Local Backend API (Phase 1)
+## Local Backend API
 
 Base URL: `http://127.0.0.1:8765`
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Service liveness, loopback binding check, and readiness flags |
-| `GET` | `/api/v1/status` | Agent state, uptime, task count, and subsystem status |
+| `GET` | `/health` | Service liveness, loopback binding check, and live bridge connectivity |
+| `GET` | `/api/v1/status` | Agent state, uptime, task count, and live perception status |
 | `POST` | `/api/v1/tasks` | Submit a task (returns a clearly marked placeholder response) |
 | `GET` | `/api/v1/tasks` | List tasks received in the current session |
 | `POST` | `/api/v1/agent/pause` | Pause the agent runtime |
 | `POST` | `/api/v1/agent/resume` | Resume the agent runtime |
-| `POST` | `/api/v1/agent/stop` | Trigger the emergency-stop latch |
+| `POST` | `/api/v1/agent/stop` | Trigger the emergency-stop latch and stop active capture |
+| `GET` | `/api/v1/bridge/status` | Detailed Windows named-pipe bridge connection and capture state |
+| `POST` | `/api/v1/bridge/connect` | Connect or reconnect to `\\.\pipe\skywin-bridge-v1` |
+| `POST` | `/api/v1/bridge/disconnect` | Cleanly disconnect from the Windows bridge |
+| `GET` | `/api/v1/perception/windows` | Enumerate visible desktop windows (read-only) |
+| `GET` | `/api/v1/perception/monitors` | Enumerate connected display monitors (read-only) |
+| `POST` | `/api/v1/perception/capture/start` | Start an explicit user-activated WGC capture session |
+| `POST` | `/api/v1/perception/capture/stop` | Stop the active capture session and release resources |
+| `POST` | `/api/v1/perception/capture/frame` | Capture a single PNG frame on demand via Windows Graphics Capture |
 
 Interactive API docs are available locally when the backend is running at `http://127.0.0.1:8765/docs`.
 
@@ -199,10 +213,12 @@ Interactive API docs are available locally when the backend is running at `http:
 - [x] Hardened Electron main/preload IPC bridge (`contextIsolation`, `sandbox`, no `nodeIntegration`).
 - [x] Local FastAPI backend bound to `127.0.0.1:8765` with health, status, task intake, and pause/resume/stop controls.
 - [x] Live health monitoring, offline error handling, placeholder task display, and session activity log.
-- [x] C#/.NET 8 Windows bridge project scaffold with safe stubbed interfaces.
+- [x] C#/.NET 10 (`net10.0-windows10.0.19041.0`) Windows bridge with secure current-user-only named-pipe IPC (`v1.0`).
+- [x] Read-only Win32 window and monitor enumeration.
+- [x] On-demand Windows Graphics Capture (single-frame PNG capture with explicit user activation and visual indicator).
 - [ ] Local LLM, Vision, and Speech runtime integration.
-- [ ] Windows Graphics Capture and UI Automation implementation.
+- [ ] Windows UI Automation tree inspection.
 - [ ] Guarded mouse/keyboard input execution and global emergency-stop hotkey.
 - [ ] Persistent local memory, planning engine, and human approval workflows.
 
-See [docs/architecture.md](docs/architecture.md) for system boundaries and design details.
+See [docs/architecture.md](docs/architecture.md) and [docs/ipc-protocol.md](docs/ipc-protocol.md) for system boundaries and IPC details.

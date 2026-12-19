@@ -1,27 +1,32 @@
 # SKYWIN Windows Bridge (`windows/bridge`)
 
-C# / .NET 8 project scaffold for native Windows 10/11 desktop integration.
+C# / **.NET 10** (`net10.0-windows10.0.19041.0`) native Windows perception bridge.
 
-## Planned Capabilities
+## Implemented (Phase 2 — Read-Only)
 
-- **Windows Graphics Capture (`IScreenCaptureService`)** — Low-overhead local screen and window capture.
-- **Windows UI Automation (`IUiAutomationService`)** — Structured accessibility tree inspection.
-- **Guarded Input Control (`IInputControlService`)** — Approval-gated mouse and keyboard execution.
-- **Window Enumeration (`IWindowEnumerator`)** — Safe enumeration of top-level desktop windows.
-- **Emergency Stop (`EmergencyStopService`)** — Thread-safe stop latch wired to a future global hotkey and agent IPC channel.
+- **Local Named-Pipe IPC (`Ipc/NamedPipeIpcServer.cs`, `Ipc/IpcCommandDispatcher.cs`)** — Length-prefixed JSON protocol (`v1.0`) restricted to the current Windows user SID (`\\.\pipe\skywin-bridge-v1`). See [docs/ipc-protocol.md](../../docs/ipc-protocol.md).
+- **Window & Monitor Enumeration (`Services/Win32WindowEnumerator.cs`)** — Read-only Win32 enumeration of visible, uncloaked application windows and monitors (Per-Monitor DPI v2).
+- **On-Demand Screen Capture (`Services/WindowsGraphicsCaptureService.cs`)** — Single-frame PNG capture via `Windows.Graphics.Capture` + Direct3D11 free-threaded frame pool with explicit capture sessions and cleanup.
+- **Emergency Stop (`Services/EmergencyStopService.cs`)** — Thread-safe stop latch blocking capture when triggered.
 
-## Phase 1 Safety Posture
+## Safety Posture
 
-- Desktop control is **strictly disabled** (`DisabledInputControlService`).
-- No Win32 `SendInput` calls or global hooks are installed.
-- Zero cloud AI or external telemetry packages are referenced.
+- **Input control is strictly disabled** (`DisabledInputControlService`).
+- **No mouse clicks, keyboard input, drag-and-drop, or arbitrary command execution.**
+- **Zero external NuGet dependencies** and zero cloud AI SDKs.
 
-## Build Prerequisite
+## Build & Run
 
-Requires the **.NET 8 SDK** (`net8.0-windows10.0.19041.0`) on Windows 10/11:
+Requires **.NET 10 SDK** on Windows 10 (2004+) / Windows 11:
 
 ```powershell
 cd windows/bridge
 dotnet build
 dotnet run
+```
+
+Or from the repo root:
+
+```powershell
+.\scripts\dev-bridge.ps1
 ```

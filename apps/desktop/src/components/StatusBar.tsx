@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Camera,
   CameraOff,
   Pause,
   Play,
@@ -95,13 +96,23 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onRefresh }) => {
           Agent: {executionLabel}
         </span>
 
-        <span
-          className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.07] bg-white/[0.03] text-xs text-slate-400"
-          title="Windows Graphics Capture integration is planned for Phase 2"
-        >
-          <CameraOff className="w-3.5 h-3.5 text-slate-500" />
-          Capture Inactive
-        </span>
+        {agentStatus?.screen_capture_active ? (
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-rose-500/40 bg-rose-500/15 text-xs font-medium text-rose-200"
+            title="Screen capture session is actively enabled by user"
+          >
+            <Camera className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
+            Capture Active
+          </span>
+        ) : (
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.07] bg-white/[0.03] text-xs text-slate-400"
+            title="No screen capture session is running"
+          >
+            <CameraOff className="w-3.5 h-3.5 text-slate-500" />
+            Capture Inactive
+          </span>
+        )}
 
         <span
           className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs ${

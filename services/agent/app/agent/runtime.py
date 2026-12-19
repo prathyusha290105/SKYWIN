@@ -55,10 +55,23 @@ class AgentRuntime:
             speech_tts=False,
         )
 
-    def get_status(self) -> AgentStatusResponse:
+    def get_status(
+        self,
+        windows_bridge_connected: bool = False,
+        screen_capture_active: bool = False,
+    ) -> AgentStatusResponse:
         uptime = round(max(0.0, time.monotonic() - self._started_at), 2)
+        if windows_bridge_connected:
+            idle_msg = (
+                "Placeholder AI runtime with live Windows perception bridge connected "
+                "(read-only mode)."
+            )
+        else:
+            idle_msg = (
+                "Placeholder runtime ready. Local AI models and desktop bridge are not connected yet."
+            )
         message_map = {
-            AgentState.IDLE: "Placeholder runtime ready. Local AI models and desktop bridge are not connected yet.",
+            AgentState.IDLE: idle_msg,
             AgentState.PAUSED: "Agent runtime is paused. New tasks will be acknowledged as paused.",
             AgentState.STOPPING: "Stop requested. No active desktop actions are running.",
             AgentState.RUNNING: "Task runtime active.",
@@ -69,8 +82,8 @@ class AgentRuntime:
             active_task_id=self._active_task_id,
             uptime_seconds=uptime,
             task_count=len(self._tasks),
-            screen_capture_active=False,
-            windows_bridge_connected=False,
+            screen_capture_active=screen_capture_active,
+            windows_bridge_connected=windows_bridge_connected,
             models_loaded=self.models_readiness,
             local_only=True,
             is_placeholder_runtime=True,
