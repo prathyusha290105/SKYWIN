@@ -132,10 +132,10 @@ export const ReadinessPanel: React.FC = () => {
         </div>
         <div className="space-y-2 text-[11.5px]">
           {[
-            { label: 'Language (LLM)', loaded: Boolean(models?.llm), icon: Cpu },
-            { label: 'Vision', loaded: Boolean(models?.vision), icon: Eye },
-            { label: 'Speech-to-Text', loaded: Boolean(models?.speech_stt), icon: Mic },
-            { label: 'Text-to-Speech', loaded: Boolean(models?.speech_tts), icon: Volume2 },
+            { label: 'Language model', loaded: Boolean(models?.llm), icon: Cpu },
+            { label: 'Vision model', loaded: Boolean(models?.vision), icon: Eye },
+            { label: 'Speech-to-text', loaded: Boolean(models?.speech_stt), icon: Mic },
+            { label: 'Text-to-speech', loaded: Boolean(models?.speech_tts), icon: Volume2 },
           ].map(({ label, loaded, icon: Icon }) => (
             <div key={label} className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-slate-400">
@@ -147,7 +147,7 @@ export const ReadinessPanel: React.FC = () => {
                   loaded ? 'text-emerald-300' : 'text-slate-500'
                 }`}
               >
-                {loaded ? 'Ready' : 'Not loaded'}
+                {loaded ? 'Ready' : 'Not configured'}
               </span>
             </div>
           ))}

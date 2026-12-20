@@ -135,7 +135,7 @@ export const PlannedModulePage: React.FC<PlannedModulePageProps> = ({ section })
         </div>
         <div>
           <span className="inline-flex px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-[10px] font-medium uppercase tracking-wider text-slate-400 mb-2">
-            Planned — Beyond Phase 1
+            Planned — Future Phase
           </span>
           <h1 className="font-display text-xl font-semibold text-slate-100">{content.title}</h1>
           <p className="text-sm text-slate-400 mt-1.5 leading-relaxed">{content.subtitle}</p>

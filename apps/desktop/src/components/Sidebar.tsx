@@ -112,7 +112,7 @@ export const Sidebar: React.FC = () => {
             </div>
             <div className="flex items-center justify-between text-[11px] mt-1">
               <span className="text-slate-500">Inference</span>
-              <span className="text-sky-300/90 font-medium">Placeholder</span>
+              <span className="text-slate-400 font-medium">Not configured</span>
             </div>
           </div>
         </div>

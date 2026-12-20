@@ -276,8 +276,8 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
           <div className="space-y-1 max-w-sm">
             <div className="text-sm font-medium text-slate-200">
               {captureState === 'stopping'
-                ? 'Stopping capture...'
-                : 'Capture Inactive'}
+                ? 'Stopping capture session...'
+                : 'Capture Session Stopped · No Frame Captured'}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
               Target ready:{' '}
@@ -343,12 +343,12 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
             </div>
             <div className="space-y-1 max-w-sm">
               <div className="text-sm font-medium text-slate-200">
-                Capture Session Active
+                Capture Session Active · No Frame Captured
               </div>
               <p className="text-xs text-slate-400 leading-relaxed">
                 Session ready for{' '}
                 <span className="text-slate-200 font-medium">{targetLabel}</span>.
-                Click Capture Frame to acquire a local PNG snapshot.
+                Click Capture Frame to acquire an on-demand local PNG snapshot.
               </p>
             </div>
             {onCaptureFrame && (
@@ -368,6 +368,22 @@ export const ScreenPreviewPanel: React.FC<ScreenPreviewPanelProps> = ({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-end justify-between px-4 pb-2.5 gap-4">
           <div className="min-w-0 flex items-center gap-2 text-[11px] text-slate-200">
             <span className="truncate font-medium">{targetLabel}</span>
+            {!isMockData && showRealImage && (
+              <>
+                <span className="text-slate-500" aria-hidden="true">
+                  ·
+                </span>
+                <span
+                  className={`shrink-0 font-medium ${
+                    captureState === 'active' ? 'text-emerald-300' : 'text-slate-300'
+                  }`}
+                >
+                  {captureState === 'active'
+                    ? 'Capture session active'
+                    : 'Last captured frame · Session stopped'}
+                </span>
+              </>
+            )}
             {isMockData && (
               <>
                 <span className="text-slate-500" aria-hidden="true">

@@ -49,7 +49,7 @@ export const TitleBar: React.FC = () => {
         </span>
         <span className="hidden md:inline-block text-[11px] text-slate-600">·</span>
         <span className="hidden md:inline-block text-[11px] text-slate-500 font-mono">
-          Phase 1 Foundation
+          Phase 2 · Desktop Perception
         </span>
       </div>
 

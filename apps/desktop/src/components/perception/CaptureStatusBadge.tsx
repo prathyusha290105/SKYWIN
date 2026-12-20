@@ -50,11 +50,9 @@ function resolveStatus(
   switch (captureState) {
     case 'active':
       return {
-        label: isMockData ? 'Capturing (Mock)' : 'Live Capture',
+        label: isMockData ? 'Capturing (Mock)' : 'Capture Session Active',
         textClass: 'text-emerald-300',
-        dotClass: isMockData
-          ? 'bg-emerald-400'
-          : 'bg-emerald-400 animate-pulse',
+        dotClass: 'bg-emerald-400',
         icon: Radio,
       };
     case 'starting':

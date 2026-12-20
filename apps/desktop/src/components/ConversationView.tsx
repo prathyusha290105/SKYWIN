@@ -16,9 +16,9 @@ interface ConversationViewProps {
 }
 
 const SAMPLE_PROMPTS = [
-  'Check active backend readiness and task intake flow',
-  'Draft a plan to organize my local project folders',
-  'Summarize what SKYWIN Phase 1 can and cannot do yet',
+  'Verify local FastAPI backend and task intake connectivity',
+  'Inspect current SKYWIN Phase 2 capabilities and bridge status',
+  'Test placeholder task logging before local LLM setup',
 ];
 
 function formatTime(iso: string): string {
@@ -83,13 +83,13 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
               SKYWIN Local Workspace
             </h1>
             <p className="text-sm text-slate-400 mt-2 max-w-md leading-relaxed">
-              Your local Windows AI desktop agent foundation is ready. Submit a task below to test
-              end-to-end communication with the local FastAPI backend.
+              Your local Windows desktop infrastructure is connected and ready. SKYWIN can
+              currently enumerate desktop windows and displays and capture screenshots on demand.
             </p>
 
             <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
-              <Info className="w-3.5 h-3.5 text-amber-400" />
-              Phase 1 returns clearly labeled placeholder responses — no local LLM loaded yet.
+              <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              Desktop perception is operational. Local AI inference and autonomous task execution are not yet configured.
             </div>
 
             <div className="mt-7 w-full max-w-xl grid gap-2 text-left">

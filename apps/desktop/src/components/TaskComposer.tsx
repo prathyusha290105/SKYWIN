@@ -55,8 +55,8 @@ export const TaskComposer: React.FC<TaskComposerProps> = ({
             onKeyDown={handleKeyDown}
             placeholder={
               isConnected
-                ? 'Describe a task for SKYWIN (Phase 1 placeholder backend)...'
-                : 'Start the local Python backend to send tasks...'
+                ? 'Local AI inference is not configured yet (submissions return a placeholder response)...'
+                : 'Start the local Python backend to test task intake...'
             }
             className="w-full resize-none bg-transparent text-[13.5px] text-slate-100 placeholder:text-slate-500 focus:outline-none leading-relaxed max-h-40"
           />
